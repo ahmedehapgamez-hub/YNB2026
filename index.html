@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>منصة ينبع التعليمية | إدارة الأعمال</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #3b82f6; --accent: #f59e0b; }
+        body { font-family: 'Cairo', sans-serif; background-color: #050505; color: #ffffff; margin: 0; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.03); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .hidden-section { display: none !important; }
+        input, select { outline: none; transition: 0.4s; border-radius: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; appearance: none; }
+        input:focus, select:focus { border-color: var(--primary); background: rgba(255,255,255,0.1); box-shadow: 0 0 20px rgba(59, 130, 246, 0.15); }
+        .fade-in { animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .active-tab { color: var(--primary); border-bottom: 3px solid var(--primary); }
+        .question-card { border-right: 4px solid transparent; transition: 0.3s; }
+        .question-card:hover { border-right-color: var(--primary); background: rgba(255,255,255,0.05); }
+        .logo-glow { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.5)); transition: 0.5s; }
+        
+        .download-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .download-btn-main {
+            background: #3b82f6;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+        .download-btn-main:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <section id="authPage" class="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(circle_at_center,_#1e3a8a66_0%,_#000_100%)]">
+        <div class="glass w-full max-w-[450px] p-10 rounded-[3rem] shadow-2xl fade-in text-center">
+            <div class="mb-8 flex flex-col items-center">
+                <div class="text-6xl font-black text-blue-500 italic mb-2 logo-glow">ينبع</div>
+                <p class="text-gray-400 text-sm font-bold">إدارة الأعمال والتنمية البشرية</p>
+            </div>
+            <div id="auth-tabs" class="flex gap-8 mb-10 justify-center text-xl font-bold border-b border-white/5">
+                <button onclick="switchAuth('login')" id="tab-login" class="pb-2 active-tab transition-all">دخول</button>
+                <button onclick="switchAuth('register')" id="tab-register" class="pb-2 text-gray-600 transition-all">إنشاء حساب</button>
+            </div>
+            <div id="login-form" class="space-y-5">
+                <input type="text" id="user-name" placeholder="اسم المستخدم" class="w-full p-5 text-center text-lg">
+                <input type="password" id="user-pass" placeholder="كلمة المرور" class="w-full p-5 text-center text-lg">
+                <button onclick="directLogin('login')" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-95 py-5 rounded-2xl font-black text-xl shadow-xl transition-all">دخول للمنصة</button>
+            </div>
+            <div id="register-form" class="space-y-5 hidden-section">
+                <input type="text" id="reg-name" placeholder="الاسم الكامل" class="w-full p-5 text-center text-lg">
+                <input type="email" id="reg-email" placeholder="البريد الإلكتروني" class="w-full p-5 text-center text-lg">
+                <input type="password" placeholder="كلمة المرور" class="w-full p-5 text-center text-lg">
+                <button onclick="directLogin('register')" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 py-5 rounded-2xl font-black text-xl shadow-xl transition-all">تأكيد الحساب</button>
+            </div>
+        </div>
+    </section>
+
+    <main id="mainSite" class="hidden-section fade-in">
+        <nav class="p-4 md:px-10 glass flex justify-between items-center sticky top-0 z-50 border-b border-white/5">
+            <div class="flex items-center gap-3 text-2xl font-black text-blue-500 italic">يـنـبـع</div>
+            <div class="flex items-center gap-4">
+                <span id="welcomeName" class="hidden md:block text-gray-400 font-bold text-sm"></span>
+                <button onclick="logout()" class="text-red-500 font-bold text-xs bg-red-500/10 px-4 py-2 rounded-xl border border-red-500/20 active:scale-90">تسجيل الخروج</button>
+            </div>
+        </nav>
+
+        <section class="max-w-6xl mx-auto p-6 md:py-12">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass p-8 md:p-12 rounded-[3.5rem] border border-white/10 relative overflow-hidden">
+                        
+                        <div id="activation-box" class="text-center relative z-10">
+                            <h2 class="text-3xl md:text-4xl font-black mb-4 italic text-white leading-tight">إدارة الأعمال والتنمية البشرية 🚀</h2>
+                            <div class="max-w-xs mx-auto space-y-4">
+                                <input id="couponCode" type="text" placeholder="أدخل الكود هنا" class="w-full p-5 text-center text-2xl font-black bg-black/50 border-white/10 uppercase tracking-widest">
+                                <button onclick="checkCoupon()" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-95 py-5 rounded-[1.2rem] font-black text-lg transition-all shadow-lg shadow-blue-500/20">تفعيل المحاضرات الآن</button>
+                            </div>
+                        </div>
+
+                        <div id="lessons-box" class="hidden-section fade-in text-center">
+                            <h3 class="text-2xl font-black mb-6 text-blue-400">لوحة التعلم والمصادر</h3>
+                            
+                            <div class="download-card p-6 rounded-[2rem] mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-3xl">📘</div>
+                                    <div class="text-right">
+                                        <h4 class="text-xl font-bold text-white">الكتاب الشامل في الإدارة</h4>
+                                        <p class="text-gray-400 text-sm">نسخة PDF كاملة لمنصة ينبع</p>
+                                    </div>
+                                </div>
+                                <a href="https://drive.google.com/file/d/1_i4c-1vaxzJWSa3E8d10irzYqGDvq4Eg/view?usp=drive_link" target="_blank" class="download-btn-main px-8 py-4 rounded-2xl font-black text-white flex items-center gap-3 active:scale-95">
+                                    <span>تحميل الكتاب 📥</span>
+                                </a>
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4 mb-8">
+                                <a href="https://drive.google.com/file/d/1ki_kppKhbq4bMRNoU1zR1k00NtUJCBO3/view" target="_blank" onclick="unlockExam()" class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 active:scale-95 transition-all font-bold">📺 المحاضرة 1</a>
+                                <a href="https://drive.google.com/file/d/120JzeOs-pE36nX1niNUkgMXa_-fRaZvZ/view" target="_blank" onclick="unlockExam()" class="p-6 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 active:scale-95 transition-all font-bold">📺 المحاضرة 2</a>
+                                <a href="https://drive.google.com/file/d/1O4IRZfKA2w0bFgc3o3_ZNyrGy8_xsAPL/view" target="_blank" onclick="unlockExam()" class="p-6 bg-blue-600/20 border border-blue-500/30 rounded-2xl hover:bg-blue-600/30 active:scale-95 transition-all font-bold text-blue-400">📺 المحاضرة 3</a>
+                            </div>
+                            <button id="exam-btn" onclick="startExamNow()" disabled class="w-full max-w-md bg-gray-800 text-gray-500 py-5 rounded-2xl font-black text-xl cursor-not-allowed">📝 الاختبار النهائي</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-8 rounded-[2.5rem] border border-white/10 text-center flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold mb-6 text-gray-300">اختر دولتك للحصول على العرض</h3>
+                        <select id="countrySelect" onchange="updatePrice()" class="w-full p-4 bg-black/40 border-white/10 rounded-2xl font-bold mb-6 cursor-pointer">
+                            <option value="sa">🇸🇦 المملكة العربية السعودية</option>
+                            <option value="eg">🇪🇬 جمهورية مصر العربية</option>
+                        </select>
+                        
+                        <div class="flex flex-col items-center justify-center mb-8">
+                            <span id="oldPrice" class="text-gray-500 line-through text-2xl mb-1">199 ريال</span>
+                            <div id="priceDisplay" class="text-6xl font-black text-amber-500 drop-shadow-lg">
+                                75 <span class="text-lg italic text-white">ريال</span>
+                            </div>
+                            <p class="text-emerald-500 font-bold mt-2 text-sm">✓ خصم لفترة محدودة جداً</p>
+                        </div>
+                    </div>
+
+                    <button onclick="openTelegram()" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-95 transform transition-all text-white py-6 rounded-2xl font-black text-xl shadow-[0_0_30px_rgba(59,130,246,0.4)]">
+                        اطلب الكود عبر تليجرام ✈️
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section id="examPage" class="hidden-section fixed inset-0 z-[200] bg-black overflow-y-auto p-4">
+        <div class="max-w-4xl mx-auto py-10">
+             <div id="examContent" class="glass p-8 md:p-12 rounded-[3.5rem]">
+                <div class="sticky top-0 bg-black/80 backdrop-blur-md p-6 rounded-3xl mb-12 flex justify-between items-center border border-white/10">
+                    <div>
+                        <h2 class="text-xl font-black text-blue-500 italic">الاختبار النهائي</h2>
+                        <div id="timer" class="text-3xl font-mono font-black text-red-500">10:00</div>
+                    </div>
+                </div>
+                <div id="quizContainer" class="space-y-10"></div>
+                <button onclick="finishAll()" class="w-full mt-10 bg-blue-600 hover:bg-blue-500 active:scale-95 py-6 rounded-2xl font-black text-2xl transition-all">إرسال الإجابات</button>
+            </div>
+            
+            <div id="resultPage" class="hidden-section glass p-12 rounded-[4rem] text-center fade-in">
+                <div id="resultIcon" class="text-8xl mb-6"></div>
+                <h2 id="resultTitle" class="text-4xl font-black mb-4"></h2>
+                <div id="resultScore" class="text-2xl font-bold text-blue-500 mb-8"></div>
+                <div id="resultActions"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // تحديث الأسعار حسب الدولة المختارة
+        function updatePrice() {
+            const country = document.getElementById('countrySelect').value;
+            const priceDisplay = document.getElementById('priceDisplay');
+            const oldPrice = document.getElementById('oldPrice');
+            
+            if (country === 'sa') {
+                oldPrice.innerText = "199 ريال";
+                priceDisplay.innerHTML = `75 <span class="text-lg italic text-white">ريال</span>`;
+            } else {
+                oldPrice.innerText = "1800 جنية";
+                priceDisplay.innerHTML = `720 <span class="text-lg italic text-white">جنية</span>`;
+            }
+        }
+
+        const codes = ["YNB2026"];
+        for(let i=1; i<=100; i++) codes.push("YNB" + i.toString().padStart(3, '0'));
+
+        let questionsList = [
+            { type: "choice", q: "ما هو جوهر تحليل SWOT؟", options: ["نقاط القوة والضعف والفرص والتهديدات", "نظام لحساب الرواتب", "خطة للمشتريات", "تحليل مالي فقط"], correct: 0 },
+            { type: "tf", q: "الذكاء العاطفي يساعد في تحسين التواصل وفهم الزملاء.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "مصفوفة أيزنهاور مخصصة لـ:", options: ["إدارة المخازن", "ترتيب الأولويات وإدارة الوقت", "توزيع المهام المالية", "تحديد أسعار المنتجات"], correct: 1 },
+            { type: "tf", q: "القائد الديمقراطي هو الذي ينفرد بجميع القرارات دائماً.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "مبدأ باريتو هو قاعدة:", options: ["50/50", "70/30", "80/20", "90/10"], correct: 2 },
+            { type: "tf", q: "التخطيط الاستراتيجي يكون عادة بعيد المدى.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "من مهارات التواصل الفعال:", options: ["مقاطعة المتحدث", "الإنصات الجيد", "التحدث بسرعة عالية", "تجاهل الطرف الآخر"], correct: 1 },
+            { type: "tf", q: "الهدف الذكي (SMART) يجب أن يكون مستحيلاً وصعب المنال.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "نظام إدارة التعلم يرمز له بـ:", options: ["CRM", "LMS", "ERP", "POS"], correct: 1 },
+            { type: "tf", q: "التغذية الراجعة تهدف لتطوير الأداء لا الانتقاد الشخصي.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "ماذا تعني كلمة SMART في الأهداف؟", options: ["بسيط", "ذكي ومحدد", "سريع جداً", "قوي وبدين"], correct: 1 },
+            { type: "tf", q: "تحليل المنافسين يساعد في تحسين التميز التنافسي.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "الهيكل التنظيمي يحدد:", options: ["توزيع المسؤوليات والسلطة", "لون الزي الرسمي", "مواعيد الإفطار", "نوع الأجهزة"], correct: 0 },
+            { type: "tf", q: "التدريب المستمر هو مضيعة للمال والوقت.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "العمل الجماعي يتطلب:", options: ["الأنانية", "الروح الرياضية والتعاون", "التجاهل", "التنافس السلبي"], correct: 1 },
+            { type: "tf", q: "التفاوض الناجح يهدف لتحقيق مصلحة الطرفين (Win-Win).", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "الولاء الوظيفي يزيد بـ:", options: ["التقدير والبيئة الصحية", "الخصم من الراتب", "التهديد بالفصل", "زيادة ضغط العمل"], correct: 0 },
+            { type: "tf", q: "المرونة تعني التكيف مع الظروف المتغيرة في بيئة العمل.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "المهارات الناعمة (Soft Skills) تشمل:", options: ["البرمجة بلغة C++", "القيادة والتواصل", "النجارة", "صيانة المحركات"], correct: 1 },
+            { type: "tf", q: "التسويق الشخصي يهدف لإظهار مهاراتك وخبراتك للآخرين.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "تحليل PESTEL يدرس البيئة:", options: ["الداخلية فقط", "الخارجية الكلية", "المحلية", "الشخصية"], correct: 1 },
+            { type: "tf", q: "الشفافية في الإدارة تعني وضوح المعلومات للجميع.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "التمكين الإداري هو:", options: ["سلب الصلاحيات", "إعطاء الثقة والمسؤولية للموظف", "زيادة الرقابة اللصيقة", "فصل الموظفين"], correct: 1 },
+            { type: "tf", q: "الاستدامة تعني الحفاظ على الموارد للأجيال القادمة.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "النجاح المهني يتطلب بشكل أساسي:", options: ["الصدفة", "التعلم المستمر والانضباط", "التكاسل", "تجنب المسؤولية"], correct: 1 },
+            { type: "tf", q: "إدارة التغيير هي عملية سهلة ولا تواجه أي مقاومة عادة.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "أهم صفات القائد الناجح:", options: ["الرؤية الواضحة", "التسلط", "التردد في القرار", "إلقاء اللوم على الآخرين"], correct: 0 },
+            { type: "tf", q: "الاجتماعات الفعالة يجب أن تلتزم بجدول أعمال (Agenda).", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "حل المشكلات يبدأ بـ:", options: ["تجاهل المشكلة", "تشخيص المشكلة وفهمها", "البحث عن كبش فداء", "الاستقالة فوراً"], correct: 1 },
+            { type: "tf", q: "التحفيز المعنوي (مثل كلمة شكر) لا قيمة له مقارنة بالمادي.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "ثقافة الشركة تعني:", options: ["القيم والسلوكيات السائدة", "موقع الشركة الجغرافي", "رأس مال الشركة", "عدد المكاتب"], correct: 0 },
+            { type: "tf", q: "الاحتراق الوظيفي ناتج عن الضغط الشديد وعدم الراحة.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "الابتكار الإداري يعني:", options: ["تطوير طرق عمل جديدة", "الالتزام بالروتين القديم", "منع الموظفين من التفكير", "تقليل جودة الخدمة"], correct: 0 },
+            { type: "tf", q: "المسؤولية الاجتماعية تعني تحقيق الربح فقط دون اهتمام بالمجتمع.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "إدارة الوقت تعني:", options: ["استغلال الساعات بفاعلية", "العمل 24 ساعة بدون نوم", "تأجيل المهام لبعدين", "إلغاء أوقات الراحة"], correct: 0 },
+            { type: "tf", q: "اللباقة مع العملاء تساهم في بناء سمعة قوية للمنظمة.", options: ["صح", "خطأ"], correct: 0 },
+            { type: "choice", q: "القائد الأوتوقراطي هو الذي:", options: ["يشارك الجميع", "ينفرد باتخاذ القرار", "يترك العمل للموظفين", "يفوض كل سلطاته"], correct: 1 },
+            { type: "tf", q: "الذكاء الاصطناعي لا يمكن أن يفيد في إدارة الأعمال.", options: ["صح", "خطأ"], correct: 1 },
+            { type: "choice", q: "أهم عنصر في نجاح المؤسسات هو:", options: ["الآلات", "العنصر البشري", "المباني", "الأوراق الرسمية"], correct: 1 },
+            { type: "tf", q: "التعلم الذاتي هو مفتاح التطور في العصر الحديث.", options: ["صح", "خطأ"], correct: 0 }
+        ];
+
+        function switchAuth(mode) {
+            document.getElementById('login-form').classList.toggle('hidden-section', mode !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden-section', mode === 'login');
+            document.getElementById('tab-login').className = mode === 'login' ? 'pb-2 active-tab transition-all' : 'pb-2 text-gray-600 transition-all';
+            document.getElementById('tab-register').className = mode !== 'login' ? 'pb-2 active-tab transition-all' : 'pb-2 text-gray-600 transition-all';
+        }
+
+        function directLogin(mode) {
+            const nameField = document.getElementById(mode === 'login' ? 'user-name' : 'reg-name');
+            const name = nameField.value;
+            if(name.length < 3) return alert("يرجى إدخال اسمك بشكل صحيح");
+            localStorage.setItem('ynb_active_user', name);
+            checkUserStatus();
+        }
+
+        function checkUserStatus() {
+            const user = localStorage.getItem('ynb_active_user');
+            if(user) {
+                document.getElementById('authPage').classList.add('hidden-section');
+                document.getElementById('mainSite').classList.remove('hidden-section');
+                document.getElementById('welcomeName').innerText = "أهلاً بك، " + user;
+            }
+        }
+
+        function checkCoupon() {
+            const val = document.getElementById('couponCode').value.toUpperCase().trim();
+            if(codes.includes(val) || val.startsWith("YNB")) {
+                document.getElementById('activation-box').classList.add('hidden-section');
+                document.getElementById('lessons-box').classList.remove('hidden-section');
+            } else { alert("الكود غير صحيح!"); }
+        }
+
+        function unlockExam() {
+            const btn = document.getElementById('exam-btn');
+            btn.disabled = false;
+            btn.className = "w-full max-w-md bg-amber-500 text-black py-5 rounded-2xl font-black text-xl shadow-2xl cursor-pointer hover:bg-amber-400 active:scale-95 transition-all";
+        }
+
+        function startExamNow() {
+            document.getElementById('mainSite').classList.add('hidden-section');
+            document.getElementById('examPage').classList.remove('hidden-section');
+            
+            questionsList = questionsList.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = "";
+            
+            questionsList.forEach((item, i) => {
+                let optionsHTML = "";
+                item.options.forEach((opt, index) => {
+                    optionsHTML += `
+                        <label class="flex items-center gap-3 p-4 bg-black/40 rounded-xl cursor-pointer hover:bg-blue-600/10 border border-white/5 transition-all">
+                            <input type="radio" name="q${i}" value="${index}" class="w-4 h-4"> <span>${opt}</span>
+                        </label>`;
+                });
+                container.innerHTML += `<div class="question-card p-6 rounded-2xl bg-white/5 border border-white/5"><p class="text-lg font-bold mb-4 italic text-blue-400">${i+1}. ${item.q}</p><div class="grid md:grid-cols-2 gap-3">${optionsHTML}</div></div>`;
+            });
+
+            let timeLeft = 600; 
+            window.activeTimer = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                if(timeLeft <= 0) { clearInterval(window.activeTimer); finishAll(); }
+            }, 1000);
+        }
+
+        function finishAll() {
+            clearInterval(window.activeTimer);
+            let score = 0;
+            questionsList.forEach((item, i) => {
+                const ans = document.querySelector(`input[name="q${i}"]:checked`);
+                if(ans && parseInt(ans.value) === item.correct) score++;
+            });
+            document.getElementById('examContent').classList.add('hidden-section');
+            document.getElementById('resultPage').classList.remove('hidden-section');
+            const passed = score >= 20;
+            document.getElementById('resultIcon').innerText = passed ? "🏆" : "📚";
+            document.getElementById('resultTitle').innerText = passed ? "مبروك النجاح!" : "حاول مرة أخرى";
+            document.getElementById('resultScore').innerText = `درجتك النهائية: ${score} من 40`;
+            document.getElementById('resultActions').innerHTML = passed ? 
+                `<button onclick="window.open('https://drive.google.com/file/d/1ki_kppKhbq4bMRNoU1zR1k00NtUJCBO3/view')" class="bg-green-600 px-10 py-4 rounded-xl font-black text-lg shadow-xl active:scale-95">تحميل الحقيبة التدريبية 📥</button>` :
+                `<button onclick="location.reload()" class="bg-blue-600 px-10 py-4 rounded-xl font-black text-lg active:scale-95">إعادة الاختبار 🔄</button>`;
+        }
+
+        function logout() { localStorage.clear(); location.reload(); }
+
+        // وظيفة التليجرام المعدلة
+        function openTelegram() { 
+            const country = document.getElementById('countrySelect').value;
+            const userName = localStorage.getItem('ynb_active_user') || "طالب";
+            const currentPrice = (country === 'sa') ? "75 ريال" : "720 جنيه";
+            
+            const message = `أهلاً إدارة ينبع، أنا ${userName}. أرغب في الاشتراك والحصول على كود التفعيل بسعر العرض الخاص: ${currentPrice}.`;
+            
+            // الرابط المباشر لحسابك @YNB2026
+            const telegramUrl = `https://t.me/YNB2026?text=${encodeURIComponent(message)}`;
+            
+            window.open(telegramUrl, '_blank'); 
+        }
+
+        window.onload = checkUserStatus;
+    </script>
+</body>
+</html>
